@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote Generator</title>
+<style>
+body{font-family:Arial;background:#ffeef5;text-align:center;padding:20px}
+.card{background:white;padding:25px;border-radius:20px;max-width:500px;margin:auto;box-shadow:0 5px 15px #00000022}
+button{padding:12px 18px;border:none;border-radius:20px;margin:5px;font-size:16px;cursor:pointer}
+.new{background:#ff4d8d;color:white}
+.fav{background:#ffcc00}
+.copy{background:black;color:white}
+.fav-item{background:#fff0f5;padding:10px;margin:8px;border-radius:10px;text-align:left}
+</style>
+</head>
+<body>
+<h1>✨ Quote Generator ✨</h1>
+<div class="card">
+<p id="quote" style="font-size:22px">Loading quote...</p>
+<p id="author" style="color:gray"></p>
+<button class="new" onclick="newQuote()">New Quote 🔄</button>
+<button class="fav" onclick="saveFav()">❤️ Save</button>
+<button class="copy" onclick="copyQuote()">📋 Copy</button>
+</div>
+<h2>❤️ My Favorites History</h2>
+<div id="history"></div>
+<script>
+let quotes=[
+{q:"Believe you can and you're halfway there.",a:"Theodore Roosevelt"},
+{q:"Dream big, work hard, stay humble.",a:"Unknown"},
+{q:"You are stronger than you think.",a:"Unknown"},
+{q:"Every day is a new beginning.",a:"Unknown"},
+{q:"Do what makes your soul happy.",a:"Unknown"}
+];
+let current={q:"",a:""};
+let favs=JSON.parse(localStorage.getItem("favs")||"[]");
+function showHistory(){
+document.getElementById("history").innerHTML=favs.map(f=>`<div class="fav-item">“${f.q}”<br><b>- ${f.a}</b></div>`).join("") || "<p>Abhi koi favorite nahi</p>";
+}
+async function newQuote(){
+try{
+let r=await fetch("https://api.quotable.io/random");
+let d=await r.json();
+current={q:d.content,a:d.author};
+}catch(e){
+current=quotes[Math.floor(Math.random()*quotes.length)];
+}
+document.getElementById("quote").innerText="“"+current.q+"”";
+document.getElementById("author").innerText="- "+current.a;
+}
+function saveFav(){
+if(!favs.find(f=>f.q===current.q)){favs.push(current);localStorage.setItem("favs",JSON.stringify(favs));alert("Save ho gaya! ❤️");}
+else{alert("Ye pehle se saved hai");}
+showHistory();
+}
+function copyQuote(){
+navigator.clipboard.writeText(current.q+" - "+current.a);
+alert("Copy ho gaya! 📋");
+}
+newQuote(); showHistory();
+</script>
+</body>
+</html>
